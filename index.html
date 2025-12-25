@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JANUS — Cartões, Assinaturas & Tarefas</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#0f1733;
+      --panel2:#101b3d;
+      --text:#e9ecff;
+      --muted:#aab3da;
+      --line:rgba(255,255,255,.10);
+      --accent:#7c9cff;
+      --accent2:#62e6c2;
+      --danger:#ff6b6b;
+      --warn:#ffd166;
+      --ok:#6ee7b7;
+      --shadow: 0 18px 55px rgba(0,0,0,.35);
+      --radius:18px;
+      --radius2:14px;
+      --pad:16px;
+      --max: 1100px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:
+        radial-gradient(1000px 600px at 20% 10%, rgba(124,156,255,.18), transparent 60%),
+        radial-gradient(800px 500px at 80% 20%, rgba(98,230,194,.14), transparent 60%),
+        radial-gradient(900px 600px at 60% 90%, rgba(255,209,102,.10), transparent 65%),
+        var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:var(--max); margin:0 auto; padding:22px}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; margin-bottom:18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:42px; height:42px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,156,255,.9), rgba(98,230,194,.75));
+      box-shadow: 0 10px 30px rgba(124,156,255,.25);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:""; position:absolute; inset:-30%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), transparent 55%);
+      transform: rotate(18deg);
+    }
+    .brand h1{
+      margin:0; font-size:18px; letter-spacing:.6px;
+    }
+    .brand .sub{
+      font-size:12px; color:var(--muted);
+      margin-top:3px;
+    }
+    .right{
+      display:flex; align-items:center; gap:10px;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      padding:8px 10px;
+      border-radius:999px;
+      display:flex; gap:10px; align-items:center;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      transition:.2s transform, .2s background, .2s border;
+      font-weight:600;
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.08)}
+    .btn:active{transform: translateY(0px)}
+    .btn.primary{
+      border-color: rgba(124,156,255,.45);
+      background: linear-gradient(135deg, rgba(124,156,255,.28), rgba(98,230,194,.10));
+    }
+    .btn.danger{
+      border-color: rgba(255,107,107,.45);
+      background: rgba(255,107,107,.10);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom: 1px solid var(--line);
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      background: rgba(255,255,255,.02);
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.4px;
+    }
+    .panel .bd{padding:16px}
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:10px;
+      background: rgba(255,255,255,.02);
+      border-bottom:1px solid var(--line);
+    }
+    .tab{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      cursor:pointer;
+      font-weight:700;
+      font-size:12px;
+      transition:.15s;
+    }
+    .tab.active{
+      color: var(--text);
+      border-color: rgba(124,156,255,.55);
+      background: rgba(124,156,255,.12);
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .card{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--radius2);
+      padding:12px;
+    }
+    .card .t{font-size:12px; color:var(--muted); margin-bottom:6px}
+    .card .v{font-size:18px; font-weight:800; letter-spacing:.2px}
+    .badge{
+      font-size:11px; font-weight:800;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      display:inline-flex; gap:6px; align-items:center;
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+    .b-ok{border-color: rgba(110,231,183,.35); background: rgba(110,231,183,.09); color:#caffef}
+    .b-warn{border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.10); color:#fff3cc}
+    .b-bad{border-color: rgba(255,107,107,.35); background: rgba(255,107,107,.10); color:#ffd6d6}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+    .item{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--radius2);
+      padding:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .item .left{
+      min-width:0;
+    }
+    .item .title{
+      font-weight:900; font-size:13px; margin:0 0 6px 0;
+      letter-spacing:.2px;
+    }
+    .item .meta{
+      display:flex; gap:8px; flex-wrap:wrap;
+      color:var(--muted); font-size:12px;
+    }
+    .item .actions{
+      display:flex; gap:8px; align-items:center;
+      flex-shrink:0;
+    }
+    .mini{
+      padding:8px 10px;
+      font-size:12px;
+    }
+
+    form{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    label{font-size:12px; color:var(--muted)}
+    input, select, textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height:80px; resize:vertical}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 520px){ .row{grid-template-columns:1fr} }
+
+    .muted{color:var(--muted)}
+    .sep{height:1px; background:var(--line); margin:12px 0}
+    .note{
+      font-size:12px; color:var(--muted);
+      line-height:1.45;
+    }
+    .footer{
+      margin-top:16px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+      opacity:.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>JANUS</h1>
+          <div class="sub">Um painel único para cartões, assinaturas e tarefas — offline.</div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="pill" id="nowPill">⏳ …</div>
+        <button class="btn danger" id="btnReset">🧹 Limpar dados</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Quick add -->
+      <section class="panel">
+        <div class="hd">
+          <h2>Adicionar rápido</h2>
+          <span class="badge">⚡ MVP</span>
+        </div>
+        <div class="bd">
+          <form id="quickForm">
+            <label>Tipo</label>
+            <select id="quickType">
+              <option value="card">Cartão</option>
+              <option value="subscription">Assinatura</option>
+              <option value="task">Tarefa</option>
+            </select>
+
+            <div id="quickFields"></div>
+
+            <button class="btn primary" type="submit">➕ Salvar</button>
+            <div class="note">
+              Dica: o JANUS prioriza ciclos (fechamento/vencimento) e alertas. Depois adicionamos compras/parcelas.
+            </div>
+          </form>
+
+          <div class="sep"></div>
+          <div class="note">
+            <strong>Segurança:</strong> tudo fica salvo apenas neste dispositivo (LocalStorage).<br/>
+            Se quiser “nuvem”, a gente evolui para Firebase/Supabase depois.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Main -->
+      <section class="panel">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="today">🏠 Hoje</button>
+          <button class="tab" data-tab="cards">💳 Cartões</button>
+          <button class="tab" data-tab="subs">🔄 Assinaturas</button>
+          <button class="tab" data-tab="tasks">🗓️ Tarefas</button>
+          <button class="tab" data-tab="month">📊 Visão Mensal</button>
+        </div>
+
+        <div class="bd" id="view"></div>
+      </section>
+    </div>
+
+    <div class="footer">
+      JANUS MVP — base pronta. Próximo passo: compras + parcelamentos + projeção por competência.
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Storage + Helpers
+========================= */
+const KEY = "janus_mvp_v1";
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return { cards: [], subs: [], tasks: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+      subs: Array.isArray(parsed.subs) ? parsed.subs : [],
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+    };
+  }catch(e){
+    return { cards: [], subs: [], tasks: [] };
+  }
+}
+function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+function uid(){ return crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + "_" + Math.random().toString(16).slice(2); }
+
+function fmtMoney(v){
+  const n = Number(v||0);
+  return n.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+}
+function pad2(n){ return String(n).padStart(2,"0"); }
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+function daysUntil(dateISO){
+  const t = new Date();
+  const d = new Date(dateISO+"T00:00:00");
+  const diff = Math.ceil((d - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / (1000*60*60*24));
+  return diff;
+}
+function nextDateFromDay(day){ // next occurrence of a day in month (simple)
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const candidate = new Date(y, m, day);
+  if(candidate < new Date(y, m, now.getDate())) return new Date(y, m+1, day);
+  return candidate;
+}
+function toISO(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+
+let state = loadState();
+
+/* =========================
+   UI: Tabs
+========================= */
+const view = document.getElementById("view");
+document.getElementById("tabs").addEventListener("click", (e)=>{
+  const btn = e.target.closest(".tab");
+  if(!btn) return;
+  [...document.querySelectorAll(".tab")].forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  render(btn.dataset.tab);
+});
+
+function render(tab){
+  if(tab==="today") renderToday();
+  if(tab==="cards") renderCards();
+  if(tab==="subs") renderSubs();
+  if(tab==="tasks") renderTasks();
+  if(tab==="month") renderMonth();
+}
+
+/* =========================
+   Quick Add Form
+========================= */
+const quickFields = document.getElementById("quickFields");
+const quickType = document.getElementById("quickType");
+const quickForm = document.getElementById("quickForm");
+
+quickType.addEventListener("change", ()=> buildQuickFields(quickType.value));
+
+function buildQuickFields(type){
+  if(type==="card"){
+    quickFields.innerHTML = `
+      <label>Nome do cartão</label>
+      <input id="f_name" placeholder="Ex.: Bradesco Visa / Mercado Livre" required />
+
+      <div class="row">
+        <div>
+          <label>Limite total (R$)</label>
+          <input id="f_limit" type="number" step="0.01" placeholder="20000" required />
+        </div>
+        <div>
+          <label>Cor (tag)</label>
+          <input id="f_color" placeholder="Ex.: Azul, Verde, Roxo" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Dia de fechamento</label>
+          <input id="f_close" type="number" min="1" max="31" placeholder="15" required />
+        </div>
+        <div>
+          <label>Dia de vencimento</label>
+          <input id="f_due" type="number" min="1" max="31" placeholder="20" required />
+        </div>
+      </div>
+
+      <label>Observações</label>
+      <textarea id="f_notes" placeholder="Ex.: cartão coringa / melhor para parcelas"></textarea>
+    `;
+  }
+  if(type==="subscription"){
+    const cardOpts = state.cards.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+    quickFields.innerHTML = `
+      <label>Nome (plataforma/curso)</label>
+      <input id="f_name" placeholder="Ex.: Aithor, Canva, Curso X" required />
+
+      <div class="row">
+        <div>
+          <label>Valor (R$)</label>
+          <input id="f_amount" type="number" step="0.01" placeholder="29.90" required />
+        </div>
+        <div>
+          <label>Ciclo</label>
+          <select id="f_cycle">
+            <option value="monthly">Mensal</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Próxima cobrança</label>
+          <input id="f_next" type="date" value="${todayISO()}" required />
+        </div>
+        <div>
+          <label>Cartão (opcional)</label>
+          <select id="f_card">
+            <option value="">—</option>
+            ${cardOpts}
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Status</label>
+          <select id="f_status">
+            <option value="active">Ativa</option>
+            <option value="paused">Pausada</option>
+            <option value="canceled">Cancelada</option>
+          </select>
+        </div>
+        <div>
+          <label>Lembrar (dias antes)</label>
+          <input id="f_remind" type="number" min="0" max="60" value="7" />
+        </div>
+      </div>
+
+      <label>Observações</label>
+      <textarea id="f_notes" placeholder="Ex.: renovar só se estiver usando"></textarea>
+    `;
+  }
+  if(type==="task"){
+    const linkOpts = `
+      <option value="none">Sem vínculo</option>
+      <option value="card">Vincular a cartão</option>
+      <option value="subscription">Vincular a assinatura</option>
+    `;
+    quickFields.innerHTML = `
+      <label>Título da tarefa</label>
+      <input id="f_title" placeholder="Ex.: pagar fatura / cancelar teste / revisar orçamento" required />
+
+      <div class="row">
+        <div>
+          <label>Prazo</label>
+          <input id="f_due" type="date" value="${todayISO()}" required />
+        </div>
+        <div>
+          <label>Prioridade</label>
+          <select id="f_pri">
+            <option value="high">Alta</option>
+            <option value="med" selected>Média</option>
+            <option value="low">Baixa</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Vínculo</label>
+      <select id="f_linkType">${linkOpts}</select>
+      <div id="linkPick"></div>
+
+      <label>Observações</label>
+      <textarea id="f_notes" placeholder="Detalhes rápidos..."></textarea>
+    `;
+    const f_linkType = quickFields.querySelector("#f_linkType");
+    const linkPick = quickFields.querySelector("#linkPick");
+    const rebuildPick = ()=>{
+      const v = f_linkType.value;
+      if(v==="card"){
+        const cardOpts = state.cards.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+        linkPick.innerHTML = `
+          <label>Escolha o cartão</label>
+          <select id="f_linkId">${cardOpts || `<option value="">(cadastre um cartão)</option>`}</select>
+        `;
+      }else if(v==="subscription"){
+        const subOpts = state.subs.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+        linkPick.innerHTML = `
+          <label>Escolha a assinatura</label>
+          <select id="f_linkId">${subOpts || `<option value="">(cadastre uma assinatura)</option>`}</select>
+        `;
+      }else{
+        linkPick.innerHTML = ``;
+      }
+    };
+    f_linkType.addEventListener("change", rebuildPick);
+    rebuildPick();
+  }
+}
+
+quickForm.addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const type = quickType.value;
+
+  if(type==="card"){
+    const card = {
+      id: uid(),
+      name: val("#f_name"),
+      limit_total: Number(val("#f_limit")),
+      color_tag: val("#f_color"),
+      closing_day: Number(val("#f_close")),
+      due_day: Number(val("#f_due")),
+      notes: val("#f_notes"),
+      is_active: true,
+      created_at: new Date().toISOString()
+    };
+    state.cards.unshift(card);
+    saveState(state);
+    toast("Cartão salvo ✅");
+  }
+
+  if(type==="subscription"){
+    const sub = {
+      id: uid(),
+      name: val("#f_name"),
+      amount: Number(val("#f_amount")),
+      billing_cycle: val("#f_cycle"),
+      next_charge_date: val("#f_next"),
+      card_id: val("#f_card") || null,
+      status: val("#f_status"),
+      remind_days_before: Number(val("#f_remind") || 0),
+      notes: val("#f_notes"),
+      created_at: new Date().toISOString()
+    };
+    state.subs.unshift(sub);
+    saveState(state);
+    toast("Assinatura salva ✅");
+  }
+
+  if(type==="task"){
+    const linkType = val("#f_linkType");
+    const linkIdEl = document.querySelector("#f_linkId");
+    const task = {
+      id: uid(),
+      title: val("#f_title"),
+      due_date: val("#f_due"),
+      priority: val("#f_pri"),
+      status: "todo",
+      linked_type: linkType,
+      linked_id: linkType==="none" ? null : (linkIdEl ? linkIdEl.value : null),
+      notes: val("#f_notes"),
+      created_at: new Date().toISOString()
+    };
+    state.tasks.unshift(task);
+    saveState(state);
+    toast("Tarefa salva ✅");
+  }
+
+  // Reset form + refresh
+  quickForm.reset();
+  buildQuickFields(type);
+  render(currentTab());
+});
+
+function val(sel){
+  const el = document.querySelector(sel);
+  return el ? (el.value || "").trim() : "";
+}
+function currentTab(){
+  return document.querySelector(".tab.active")?.dataset.tab || "today";
+}
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, (m)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+}
+
+/* =========================
+   Render: TODAY
+========================= */
+function renderToday(){
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("pt-BR", {weekday:"long", day:"2-digit", month:"long", year:"numeric"});
+  const cards = state.cards;
+  const subs = state.subs;
+  const tasks = state.tasks;
+
+  // Alerts: cards closing/due
+  const cardAlerts = cards.map(c=>{
+    const closeDate = toISO(nextDateFromDay(clampDay(c.closing_day)));
+    const dueDate = toISO(nextDateFromDay(clampDay(c.due_day)));
+    const dc = daysUntil(closeDate);
+    const dd = daysUntil(dueDate);
+    const severity = Math.min(dc, dd);
+    return { c, closeDate, dueDate, dc, dd, severity };
+  }).sort((a,b)=>a.severity-b.severity).slice(0,6);
+
+  // Alerts: subs
+  const subAlerts = subs
+    .filter(s=>s.status==="active")
+    .map(s=>{
+      const d = daysUntil(s.next_charge_date);
+      return { s, d };
+    })
+    .sort((a,b)=>a.d-b.d)
+    .slice(0,6);
+
+  // Tasks due
+  const taskAlerts = tasks
+    .filter(t=>t.status!=="done")
+    .map(t=>({ t, d: daysUntil(t.due_date) }))
+    .sort((a,b)=>a.d-b.d)
+    .slice(0,8);
+
+  const k1 = cards.length;
+  const k2 = subs.filter(s=>s.status==="active").length;
+  const k3 = tasks.filter(t=>t.status!=="done").length;
+  const upcoming = [...subAlerts].filter(x=>x.d<=7).length;
+
+  view.innerHTML = `
+    <div class="note"><strong>${cap(dateStr)}</strong> — visão rápida do que importa agora.</div>
+    <div class="sep"></div>
+
+    <div class="kpi">
+      <div class="card">
+        <div class="t">Cartões cadastrados</div>
+        <div class="v">${k1}</div>
+      </div>
+      <div class="card">
+        <div class="t">Assinaturas ativas</div>
+        <div class="v">${k2}</div>
+      </div>
+      <div class="card">
+        <div class="t">Tarefas pendentes</div>
+        <div class="v">${k3}</div>
+      </div>
+      <div class="card">
+        <div class="t">Cobranças em até 7 dias</div>
+        <div class="v">${upcoming}</div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row" style="grid-template-columns:1fr 1fr;">
+      <div>
+        <div class="note"><strong>Alertas de Cartões</strong></div>
+        <div class="list" style="margin-top:10px;">
+          ${cardAlerts.length ? cardAlerts.map(x=>renderCardAlert(x)).join("") : `<div class="muted">Sem cartões ainda.</div>`}
+        </div>
+      </div>
+
+      <div>
+        <div class="note"><strong>Alertas de Assinaturas</strong></div>
+        <div class="list" style="margin-top:10px;">
+          ${subAlerts.length ? subAlerts.map(x=>renderSubAlert(x)).join("") : `<div class="muted">Sem assinaturas ativas.</div>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="note"><strong>Tarefas próximas</strong></div>
+    <div class="list" style="margin-top:10px;">
+      ${taskAlerts.length ? taskAlerts.map(x=>renderTaskRow(x.t, true)).join("") : `<div class="muted">Sem tarefas pendentes.</div>`}
+    </div>
+  `;
+}
+
+function renderCardAlert(x){
+  const b1 = badgeForDays(x.dc, "Fechamento");
+  const b2 = badgeForDays(x.dd, "Vencimento");
+  return `
+    <div class="item">
+      <div class="left">
+        <div class="title">${escapeHtml(x.c.name)}</div>
+        <div class="meta">
+          <span>${b1}</span>
+          <span>${b2}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn mini" onclick="goTab('cards')">Ver</button>
+      </div>
+    </div>
+  `;
+}
+function renderSubAlert(x){
+  const tag = badgeForDays(x.d, "Renova");
+  return `
+    <div class="item">
+      <div class="left">
+        <div class="title">${escapeHtml(x.s.name)}</div>
+        <div class="meta">
+          <span>${tag}</span>
+          <span class="badge">${fmtMoney(x.s.amount)} · ${x.s.billing_cycle==="monthly"?"mensal":"anual"}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn mini" onclick="goTab('subs')">Ver</button>
+      </div>
+    </div>
+  `;
+}
+function badgeForDays(d, label){
+  if(d <= 0) return `<span class="badge b-bad">⛔ ${label}: hoje</span>`;
+  if(d <= 3) return `<span class="badge b-bad">⚠️ ${label}: ${d}d</span>`;
+  if(d <= 7) return `<span class="badge b-warn">⏳ ${label}: ${d}d</span>`;
+  return `<span class="badge b-ok">✅ ${label}: ${d}d</span>`;
+}
+function clampDay(n){
+  const v = Number(n||1);
+  return Math.max(1, Math.min(31, v));
+}
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+/* =========================
+   Render: CARDS
+========================= */
+function renderCards(){
+  const list = state.cards;
+  view.innerHTML = `
+    <div class="note">
+      <strong>Cartões</strong> — fecho/vencimento definem seu controle de “janelas”.
+    </div>
+    <div class="sep"></div>
+
+    <div class="list">
+      ${list.length ? list.map(renderCardRow).join("") : `<div class="muted">Cadastre seu primeiro cartão no painel à esquerda.</div>`}
+    </div>
+  `;
+}
+function renderCardRow(c){
+  const closeDate = toISO(nextDateFromDay(clampDay(c.closing_day)));
+  const dueDate = toISO(nextDateFromDay(clampDay(c.due_day)));
+  const dc = daysUntil(closeDate);
+  const dd = daysUntil(dueDate);
+  return `
+    <div class="item">
+      <div class="left">
+        <div class="title">${escapeHtml(c.name)}</div>
+        <div class="meta">
+          <span class="badge">💰 Limite: ${fmtMoney(c.limit_total)}</span>
+          <span>${badgeForDays(dc, "Fechamento")}</span>
+          <span>${badgeForDays(dd, "Vencimento")}</span>
+        </div>
+        ${c.notes ? `<div class="note" style="margin-top:8px;">${escapeHtml(c.notes)}</div>` : ``}
+      </div>
+      <div class="actions">
+        <button class="btn mini danger" onclick="removeItem('card','${c.id}')">Excluir</button>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================
+   Render: SUBS
+========================= */
+function renderSubs(){
+  const list = state.subs;
+  view.innerHTML = `
+    <div class="note">
+      <strong>Assinaturas & Cursos</strong> — pare de ser surpreendido por renovações.
+    </div>
+    <div class="sep"></div>
+
+    <div class="list">
+      ${list.length ? list.map(renderSubRow).join("") : `<div class="muted">Cadastre sua primeira assinatura no painel à esquerda.</div>`}
+    </div>
+  `;
+}
+function renderSubRow(s){
+  const d = daysUntil(s.next_charge_date);
+  const cardName = s.card_id ? (state.cards.find(c=>c.id===s.card_id)?.name || "Cartão removido") : "—";
+  const st = s.status==="active" ? `<span class="badge b-ok">Ativa</span>` :
+             s.status==="paused" ? `<span class="badge b-warn">Pausada</span>` :
+             `<span class="badge b-bad">Cancelada</span>`;
+  const remind = Number(s.remind_days_before||0);
+  return `
+    <div class="item">
+      <div class="left">
+        <div class="title">${escapeHtml(s.name)}</div>
+        <div class="meta">
+          ${st}
+          <span class="badge">${fmtMoney(s.amount)} · ${s.billing_cycle==="monthly"?"mensal":"anual"}</span>
+          <span>${badgeForDays(d, "Próx. cobrança")}</span>
+          <span class="badge">💳 ${escapeHtml(cardName)}</span>
+          <span class="badge">🔔 ${remind}d antes</span>
+        </div>
+        ${s.notes ? `<div class="note" style="margin-top:8px;">${escapeHtml(s.notes)}</div>` : ``}
+      </div>
+      <div class="actions">
+        <button class="btn mini" onclick="toggleSubStatus('${s.id}')">Status</button>
+        <button class="btn mini danger" onclick="removeItem('sub','${s.id}')">Excluir</button>
+      </div>
+    </div>
+  `;
+}
+function toggleSubStatus(id){
+  const s = state.subs.find(x=>x.id===id);
+  if(!s) return;
+  if(s.status==="active") s.status="paused";
+  else if(s.status==="paused") s.status="canceled";
+  else s.status="active";
+  saveState(state);
+  render(currentTab());
+}
+
+/* =========================
+   Render: TASKS
+========================= */
+function renderTasks(){
+  const list = state.tasks.slice().sort((a,b)=> daysUntil(a.due_date) - daysUntil(b.due_date));
+  view.innerHTML = `
+    <div class="note">
+      <strong>Tarefas</strong> — o JANUS integra decisão e execução.
+    </div>
+    <div class="sep"></div>
+
+    <div class="list">
+      ${list.length ? list.map(t=>renderTaskRow(t,false)).join("") : `<div class="muted">Cadastre sua primeira tarefa no painel à esquerda.</div>`}
+    </div>
+  `;
+}
+function renderTaskRow(t, compact){
+  const d = daysUntil(t.due_date);
+  const pri = t.priority==="high" ? `<span class="badge b-bad">Alta</span>` :
+              t.priority==="med" ? `<span class="badge b-warn">Média</span>` :
+              `<span class="badge b-ok">Baixa</span>`;
+  const status = t.status==="done" ? `<span class="badge b-ok">Concluída</span>` : `<span class="badge">Pendente</span>`;
+
+  const link = formatTaskLink(t);
+  const note = t.notes ? `<div class="note" style="margin-top:8px;">${escapeHtml(t.notes)}</div>` : ``;
+
+  return `
+    <div class="item">
+      <div class="left">
+        <div class="title">${escapeHtml(t.title)}</div>
+        <div class="meta">
+          ${status}
+          ${pri}
+          <span>${badgeForDays(d, "Prazo")}</span>
+          ${link ? `<span class="badge">🔗 ${escapeHtml(link)}</span>` : ``}
+        </div>
+        ${compact ? `` : note}
+      </div>
+      <div class="actions">
+        <button class="btn mini" onclick="toggleTaskDone('${t.id}')">${t.status==="done"?"Reabrir":"Concluir"}</button>
+        <button class="btn mini danger" onclick="removeItem('task','${t.id}')">Excluir</button>
+      </div>
+    </div>
+  `;
+}
+function formatTaskLink(t){
+  if(!t.linked_type || t.linked_type==="none" || !t.linked_id) return "";
+  if(t.linked_type==="card"){
+    return state.cards.find(c=>c.id===t.linked_id)?.name || "Cartão";
+  }
+  if(t.linked_type==="subscription"){
+    return state.subs.find(s=>s.id===t.linked_id)?.name || "Assinatura";
+  }
+  return "";
+}
+function toggleTaskDone(id){
+  const t = state.tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.status = (t.status==="done") ? "todo" : "done";
+  saveState(state);
+  render(currentTab());
+}
+
+/* =========================
+   Render: MONTH (simple)
+========================= */
+function renderMonth(){
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${pad2(now.getMonth()+1)}`;
+
+  // Simple monthly: sum of active subs that charge within the month
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth()+1, 0);
+
+  const subsThisMonth = state.subs.filter(s=>{
+    if(s.status!=="active") return false;
+    const d = new Date(s.next_charge_date+"T00:00:00");
+    return d >= monthStart && d <= monthEnd;
+  });
+
+  const totalSubs = subsThisMonth.reduce((acc,s)=>acc + Number(s.amount||0), 0);
+
+  const closestCardDates = state.cards.map(c=>{
+    const close = toISO(nextDateFromDay(clampDay(c.closing_day)));
+    const due = toISO(nextDateFromDay(clampDay(c.due_day)));
+    return { name:c.name, close, due, dc:daysUntil(close), dd:daysUntil(due) };
+  }).sort((a,b)=>Math.min(a.dc,a.dd)-Math.min(b.dc,b.dd)).slice(0,6);
+
+  view.innerHTML = `
+    <div class="note">
+      <strong>Visão Mensal (${ym})</strong> — versão inicial. Em seguida entra: compras, parcelas e projeção de faturas.
+    </div>
+    <div class="sep"></div>
+
+    <div class="kpi">
+      <div class="card">
+        <div class="t">Assinaturas que cobram neste mês</div>
+        <div class="v">${subsThisMonth.length}</div>
+      </div>
+      <div class="card">
+        <div class="t">Total previsto de assinaturas</div>
+        <div class="v">${fmtMoney(totalSubs)}</div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row" style="grid-template-columns:1fr 1fr;">
+      <div>
+        <div class="note"><strong>Cartões mais próximos (fecho/vencimento)</strong></div>
+        <div class="list" style="margin-top:10px;">
+          ${closestCardDates.length ? closestCardDates.map(x=>`
+            <div class="item">
+              <div class="left">
+                <div class="title">${escapeHtml(x.name)}</div>
+                <div class="meta">
+                  ${badgeForDays(x.dc, "Fechamento")}
+                  ${badgeForDays(x.dd, "Vencimento")}
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn mini" onclick="goTab('cards')">Abrir</button>
+              </div>
+            </div>
+          `).join("") : `<div class="muted">Sem cartões.</div>`}
+        </div>
+      </div>
+
+      <div>
+        <div class="note"><strong>Cobranças de assinaturas no mês</strong></div>
+        <div class="list" style="margin-top:10px;">
+          ${subsThisMonth.length ? subsThisMonth.map(s=>`
+            <div class="item">
+              <div class="left">
+                <div class="title">${escapeHtml(s.name)}</div>
+                <div class="meta">
+                  <span class="badge">${fmtMoney(s.amount)} · ${s.billing_cycle==="monthly"?"mensal":"anual"}</span>
+                  <span class="badge">📅 ${escapeHtml(s.next_charge_date)}</span>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn mini" onclick="goTab('subs')">Abrir</button>
+              </div>
+            </div>
+          `).join("") : `<div class="muted">Nenhuma cobrança ativa neste mês.</div>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================
+   Delete + Navigation
+========================= */
+function removeItem(type, id){
+  if(!confirm("Confirma excluir?")) return;
+  if(type==="card"){
+    state.cards = state.cards.filter(x=>x.id!==id);
+    // desvincula
+    state.subs.forEach(s=>{ if(s.card_id===id) s.card_id=null; });
+    state.tasks.forEach(t=>{ if(t.linked_type==="card" && t.linked_id===id){ t.linked_type="none"; t.linked_id=null; }});
+  }
+  if(type==="sub"){
+    state.subs = state.subs.filter(x=>x.id!==id);
+    state.tasks.forEach(t=>{ if(t.linked_type==="subscription" && t.linked_id===id){ t.linked_type="none"; t.linked_id=null; }});
+  }
+  if(type==="task"){
+    state.tasks = state.tasks.filter(x=>x.id!==id);
+  }
+  saveState(state);
+  toast("Excluído ✅");
+  buildQuickFields(quickType.value);
+  render(currentTab());
+}
+function goTab(name){
+  const btn = document.querySelector(`.tab[data-tab="${name}"]`);
+  if(btn) btn.click();
+}
+
+/* =========================
+   Reset
+========================= */
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(!confirm("Isso vai apagar todos os dados do JANUS neste dispositivo. Confirma?")) return;
+  localStorage.removeItem(KEY);
+  state = loadState();
+  buildQuickFields(quickType.value);
+  render(currentTab());
+  toast("Dados apagados 🧼");
+});
+
+/* =========================
+   Now pill + Toast
+========================= */
+const nowPill = document.getElementById("nowPill");
+function tick(){
+  const d = new Date();
+  const s = d.toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  nowPill.textContent = "🕒 " + s;
+}
+tick(); setInterval(tick, 60000);
+
+let toastTimer=null;
+function toast(msg){
+  let el = document.getElementById("toast");
+  if(!el){
+    el = document.createElement("div");
+    el.id="toast";
+    el.style.position="fixed";
+    el.style.left="50%";
+    el.style.bottom="18px";
+    el.style.transform="translateX(-50%)";
+    el.style.padding="10px 14px";
+    el.style.border="1px solid rgba(255,255,255,.18)";
+    el.style.borderRadius="999px";
+    el.style.background="rgba(15,23,51,.85)";
+    el.style.backdropFilter="blur(10px)";
+    el.style.color="white";
+    el.style.fontWeight="800";
+    el.style.boxShadow="0 18px 60px rgba(0,0,0,.45)";
+    el.style.zIndex="9999";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity="1";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.style.opacity="0"; }, 1600);
+}
+
+/* =========================
+   Init
+========================= */
+buildQuickFields("card");
+render("today");
+</script>
+</body>
+</html>
